@@ -34,13 +34,13 @@ class AdminPostController extends Controller
         return view('admin.posts.form', [
             'post' => new Post(),
             'mode' => 'create',
+            'categories' => $this->categories(),
         ]);
     }
 
     public function store(Request $request): \Illuminate\Http\RedirectResponse
     {
         $data = $this->validateData($request);
-        $data['slug'] = Str::slug($data['title']);
         $data['user_id'] = $request->user()->getKey();
 
         if ($request->hasFile('cover_image')) {
@@ -57,13 +57,13 @@ class AdminPostController extends Controller
         return view('admin.posts.form', [
             'post' => $post,
             'mode' => 'edit',
+            'categories' => $this->categories(),
         ]);
     }
 
     public function update(Request $request, Post $post): \Illuminate\Http\RedirectResponse
     {
         $data = $this->validateData($request, $post->getKey());
-        $data['slug'] = Str::slug($data['title']);
 
         if ($request->hasFile('cover_image')) {
             if ($post->cover_image && str_starts_with($post->cover_image, 'storage/')) {
@@ -90,7 +90,10 @@ class AdminPostController extends Controller
 
     protected function validateData(Request $request, ?int $postId = null): array
     {
-        return $request->validate([
+        // The slug comes from the title, so validate the derived slug (the column is unique).
+        $request->merge(['slug' => Str::slug((string) $request->input('title'))]);
+
+        $data = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'category' => ['required', 'string', 'max:80'],
             'cover_image' => ['nullable', 'image', 'max:2048'],
@@ -99,12 +102,26 @@ class AdminPostController extends Controller
             'published_at' => ['nullable', 'date'],
             'is_featured' => ['sometimes', 'boolean'],
             'slug' => [
-                'nullable',
+                'required',
                 Rule::unique('posts', 'slug')->ignore($postId),
             ],
         ], [
-            'cover_image.image' => 'La portada debe ser una imagen.',
+            'cover_image.image' => 'La portada tiene que ser una imagen (JPG, PNG o WebP).',
+            'cover_image.max' => 'La portada no puede pesar más de 2 MB.',
+            'slug.unique' => 'Ya existe una entrada con ese título. Cambialo un poco para diferenciarla.',
+            'slug.required' => 'El título tiene que tener al menos una letra o número.',
         ]);
+
+        // An unchecked checkbox is not sent at all, so read it explicitly.
+        $data['is_featured'] = $request->boolean('is_featured');
+
+        return $data;
+    }
+
+    /** Existing categories, suggested in the form to avoid near-duplicates. */
+    protected function categories(): \Illuminate\Support\Collection
+    {
+        return Post::query()->distinct()->orderBy('category')->pluck('category');
     }
 
     protected function storeImage(\Illuminate\Http\UploadedFile $file): string

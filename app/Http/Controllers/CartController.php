@@ -53,7 +53,7 @@ class CartController extends Controller
 
         return redirect()
             ->route('cart.index')
-            ->with('status', "{$comic->title} se agrego al carrito.");
+            ->with('status', "{$comic->title} se agregó al carrito.");
     }
 
     public function update(Request $request, Comic $comic)
@@ -67,7 +67,7 @@ class CartController extends Controller
         if (! isset($cart[$comic->id])) {
             return redirect()
                 ->route('cart.index')
-                ->with('error', 'El comic no esta en el carrito.');
+                ->with('error', 'Ese cómic no está en el carrito.');
         }
 
         $quantity = min($comic->stock, (int) $request->integer('quantity'));
@@ -87,7 +87,7 @@ class CartController extends Controller
 
         return redirect()
             ->route('cart.index')
-            ->with('status', "{$comic->title} se elimino del carrito.");
+            ->with('status', "{$comic->title} se quitó del carrito.");
     }
 
     public function clear()

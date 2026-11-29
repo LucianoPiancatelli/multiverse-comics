@@ -1,67 +1,54 @@
 @extends('layouts.app')
 
-@section('title', 'Blog y noticias | Multiverse Comics')
-
-@php use Illuminate\Support\Str; @endphp
+@section('title', 'Blog | Multiverse Comics')
 
 @section('content')
-    <section class="container">
-        <div class="row align-items-center mb-4">
-            <div class="col">
-                <p class="text-uppercase text-accent small fw-semibold mb-1">Blog &amp; novedades</p>
-                <h1 class="h2 text-light mb-0">Historias, rese&ntilde;as y gu&iacute;as para fans del multiverso</h1>
-            </div>
+    @php $hasFilters = filled($filters['search'] ?? null) || filled($filters['category'] ?? null); @endphp
+
+    <div class="container">
+        <div class="section-head">
+            <h1>Blog</h1>
+            <p class="small-print mb-0">Noticias, reseñas y guías de lectura</p>
         </div>
 
-        <form class="row g-3 align-items-end bg-secondary-subtle rounded-4 p-4 filter-bar mb-5" method="get" action="{{ route('posts.index') }}">
-            <div class="col-md-4">
-                <label for="post-search" class="form-label text-light">Buscar</label>
-                <input type="search" name="search" id="post-search" value="{{ $filters['search'] ?? '' }}" class="form-control form-control-lg bg-dark text-light border-0" placeholder="Secret Wars, Batman, consejos...">
+        <form class="panel panel--wash filters mb-4" method="get" action="{{ route('posts.index') }}" role="search">
+            <div class="grow">
+                <label for="post-search" class="form-label">Buscar</label>
+                <input type="search" name="search" id="post-search" value="{{ $filters['search'] ?? '' }}" class="form-control" placeholder="Secret Wars, Batman, cuidado de cómics…">
             </div>
-            <div class="col-md-4">
-                <label for="category" class="form-label text-light">Categor&iacute;a</label>
-                <select name="category" id="category" class="form-select form-select-lg bg-dark text-light border-0">
+            <div>
+                <label for="category" class="form-label">Categoría</label>
+                <select name="category" id="category" class="form-select">
                     <option value="">Todas</option>
                     @foreach($categories as $category)
                         <option value="{{ $category }}" @selected(($filters['category'] ?? null) === $category)>{{ $category }}</option>
                     @endforeach
                 </select>
             </div>
-            <div class="col-md-4 d-grid">
-                <button type="submit" class="btn btn-lg btn-glow-primary">Filtrar art&iacute;culos</button>
-                @if(array_filter($filters))
-                    <a href="{{ route('posts.index') }}" class="btn btn-link text-accent mt-2">Limpiar filtros</a>
+            <div class="d-flex align-items-center gap-3">
+                <button type="submit" class="btn btn-ink">Aplicar</button>
+                @if($hasFilters)
+                    <a href="{{ route('posts.index') }}" class="btn btn-quiet">Limpiar</a>
                 @endif
             </div>
         </form>
 
-        <div class="row g-4">
-            @forelse($posts as $post)
-                <div class="col-md-6 col-lg-4">
-                    <article class="post-card h-100">
-                        <div class="ratio ratio-16x9 overflow-hidden rounded-3 mb-3">
-                            <img src="{{ $post->cover_image_url }}" class="w-100 h-100 object-fit-cover" alt="Imagen de {{ $post->title }}">
-                        </div>
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="badge text-bg-accent">{{ $post->category }}</span>
-                            <small class="text-secondary">{{ optional($post->published_at)->format('d/m/Y') }}</small>
-                        </div>
-                        <h2 class="h5 text-light">{{ $post->title }}</h2>
-                        <p class="text-secondary small">{{ Str::limit(strip_tags($post->excerpt), 120) }}</p>
-                        <a href="{{ route('posts.show', $post) }}" class="btn btn-sm btn-outline-light mt-auto">Leer art&iacute;culo</a>
-                    </article>
-                </div>
-            @empty
-                <div class="col-12">
-                    <div class="alert alert-info">
-                        Todav&iacute;a no publicamos art&iacute;culos con esos filtros.
-                    </div>
-                </div>
-            @endforelse
-        </div>
+        @if($posts->isEmpty())
+            <div class="empty">
+                <h2>No hay artículos con esos filtros</h2>
+                <p class="text-muted-ink">Probá con otra palabra o elegí otra categoría.</p>
+                <a href="{{ route('posts.index') }}" class="btn btn-line">Ver todos los artículos</a>
+            </div>
+        @else
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                @foreach($posts as $post)
+                    <div class="col"><x-post-card :post="$post" /></div>
+                @endforeach
+            </div>
 
-        <div class="mt-5">
-            {{ $posts->links() }}
-        </div>
-    </section>
+            <nav class="mt-5 d-flex justify-content-center" aria-label="Páginas del blog">
+                {{ $posts->onEachSide(1)->links() }}
+            </nav>
+        @endif
+    </div>
 @endsection

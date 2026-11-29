@@ -1,48 +1,60 @@
 @extends('layouts.app')
 
-@section('title', 'Usuarios - Admin')
+@section('title', 'Usuarios | Admin Multiverse Comics')
 
 @section('content')
 <div class="container">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
-        <div>
-            <p class="text-secondary mb-1">Administración</p>
-            <h1 class="section-title mb-0 text-uppercase text-accent">Usuarios</h1>
-        </div>
+    <div class="section-head">
+        <h1>Usuarios</h1>
+        <p class="small-print mb-0">{{ $users->total() }} {{ $users->total() === 1 ? 'usuario' : 'usuarios' }}</p>
     </div>
 
-    <form method="GET" class="row g-3 mb-3">
-        <div class="col-md-4">
-            <input type="text" name="search" value="{{ request('search') }}" class="form-control" placeholder="Buscar por nombre, correo o rol">
+    <form method="GET" class="panel panel--wash filters mb-4" role="search">
+        <div class="grow">
+            <label for="search" class="form-label">Buscar</label>
+            <input type="search" id="search" name="search" value="{{ request('search') }}" class="form-control" placeholder="Nombre, email o rol">
         </div>
-        <div class="col-md-2 d-grid">
-            <button class="btn btn-outline-light" type="submit">Filtrar</button>
+        <div class="d-flex align-items-center gap-3">
+            <button class="btn btn-ink" type="submit">Buscar</button>
+            @if(request()->filled('search'))
+                <a href="{{ route('admin.users.index') }}" class="btn btn-quiet">Limpiar</a>
+            @endif
         </div>
     </form>
 
-    <div class="row g-3">
-        @forelse($users as $user)
-            <div class="col-md-4">
-                <div class="post-card h-100">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h2 class="h5 mb-1">{{ $user->name }}</h2>
-                            <p class="mb-1 text-secondary">{{ $user->email }}</p>
-                            <span class="badge bg-secondary text-uppercase">{{ $user->role }}</span>
-                        </div>
-                        <a class="btn btn-outline-info btn-sm" href="{{ route('admin.users.show', $user) }}">Detalle</a>
-                    </div>
-                </div>
-            </div>
-        @empty
-            <div class="col-12">
-                <div class="alert alert-secondary">No hay usuarios registrados.</div>
-            </div>
-        @endforelse
-    </div>
+    @if($users->isEmpty())
+        <div class="empty">
+            <h2>Ningún usuario coincide con «{{ request('search') }}»</h2>
+            <p class="text-muted-ink">Probá con parte del nombre o del email.</p>
+            <a href="{{ route('admin.users.index') }}" class="btn btn-line">Ver todos</a>
+        </div>
+    @else
+        <div class="panel">
+            <table class="table table-ink table-stack align-middle">
+                    <thead>
+                        <tr>
+                            <th scope="col">Nombre</th>
+                            <th scope="col">Email</th>
+                            <th scope="col">Rol</th>
+                            <th scope="col">Alta</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($users as $user)
+                            <tr>
+                                <td class="cell-title"><a href="{{ route('admin.users.show', $user) }}" class="row-title">{{ $user->name }}</a></td>
+                                <td class="text-muted-ink text-break">{{ $user->email }}</td>
+                                <td><span @class(['chip', 'chip--admin' => $user->isAdmin()])>{{ $user->isAdmin() ? 'Admin' : 'Cliente' }}</span></td>
+                                <td class="text-muted-ink text-nowrap" data-label="Alta">{{ $user->created_at?->format('d/m/Y') }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+            </table>
+        </div>
 
-    <div class="mt-3">
-        {{ $users->links() }}
-    </div>
+        <nav class="mt-4 d-flex justify-content-center" aria-label="Páginas de usuarios">
+            {{ $users->onEachSide(1)->links() }}
+        </nav>
+    @endif
 </div>
 @endsection

@@ -45,7 +45,8 @@ class Comic extends Model
 
     public function getFormattedPriceAttribute(): string
     {
-        return '$' . number_format((float) $this->price, 2);
+        // Argentine format, no cents: $13.500
+        return '$' . number_format((float) $this->price, 0, ',', '.');
     }
 
     public function getCoverImageUrlAttribute(): string
@@ -53,7 +54,7 @@ class Comic extends Model
         $path = $this->cover_image;
 
         if (! $path) {
-            return 'https://via.placeholder.com/600x900?text=Multiverse+Comics';
+            return '/images/cover-fallback.svg';
         }
 
         if (Str::startsWith($path, ['http://', 'https://'])) {

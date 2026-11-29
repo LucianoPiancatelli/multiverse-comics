@@ -9,7 +9,7 @@ class PostController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Post::with('author')->orderByDesc('published_at');
+        $query = Post::published()->with('author')->orderByDesc('published_at');
 
         if ($request->filled('category')) {
             $query->where('category', $request->get('category'));
@@ -27,7 +27,7 @@ class PostController extends Controller
 
         $posts = $query->paginate(6)->withQueryString();
 
-        $categories = Post::select('category')->distinct()->pluck('category');
+        $categories = Post::published()->select('category')->distinct()->pluck('category');
 
         return view('posts.index', [
             'posts' => $posts,
@@ -38,7 +38,10 @@ class PostController extends Controller
 
     public function show(Post $post)
     {
-        $related = Post::where('category', $post->category)
+        // Drafts and scheduled posts are hidden; admins can still preview them.
+        abort_unless($post->isPublished() || request()->user()?->isAdmin(), 404);
+
+        $related = Post::published()->where('category', $post->category)
             ->where('id', '!=', $post->getKey())
             ->orderByDesc('published_at')
             ->take(3)
