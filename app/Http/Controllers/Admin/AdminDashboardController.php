@@ -16,11 +16,13 @@ class AdminDashboardController extends Controller
             'users' => User::count(),
             'admins' => User::where('role', 'admin')->count(),
             'posts' => Post::count(),
+            'published' => Post::published()->count(),
             'comics' => Comic::count(),
+            'stock' => (int) Comic::sum('stock'),
         ];
 
         $latestUsers = User::latest()->take(5)->get();
-        $latestPosts = Post::latest()->take(5)->get();
+        $latestPosts = Post::latest('updated_at')->take(5)->get();
 
         $topCategories = Post::select('category', DB::raw('count(*) as total'))
             ->groupBy('category')

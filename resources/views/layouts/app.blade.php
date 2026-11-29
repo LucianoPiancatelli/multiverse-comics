@@ -15,7 +15,7 @@
     $isAdmin = request()->routeIs('admin.*');
     $cartCount = collect(session('cart', []))->sum('quantity');
 @endphp
-<body @if($isAdmin) data-bs-theme="dark" @endif>
+<body>
     <a href="#contenido" class="visually-hidden-focusable btn btn-ink position-absolute m-2" style="z-index: 1100;">Saltar al contenido</a>
 
     <header class="site-header">
@@ -75,6 +75,10 @@
             </div>
         </nav>
     </header>
+
+    @if($isAdmin)
+        @include('admin.partials.bar')
+    @endif
 
     <main id="contenido" class="py-4 py-md-5">
         @if(session('status'))

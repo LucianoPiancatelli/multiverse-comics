@@ -1,74 +1,92 @@
 @extends('layouts.app')
 
-@section('title', 'Entradas - Admin')
+@section('title', 'Entradas | Admin Multiverse Comics')
 
 @section('content')
 <div class="container">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
-        <div>
-            <p class="text-secondary mb-1">Administración</p>
-            <h1 class="section-title mb-0 text-uppercase text-accent">Blog / Noticias</h1>
-        </div>
-        <a class="btn btn-glow-primary" href="{{ route('admin.posts.create') }}">Nueva entrada</a>
+    <div class="section-head">
+        <h1>Entradas</h1>
+        <p class="small-print mb-0">{{ $posts->total() }} {{ $posts->total() === 1 ? 'entrada' : 'entradas' }}</p>
     </div>
 
-    <form method="GET" class="row g-3 mb-3">
-        <div class="col-md-4">
-            <input type="text" name="search" value="{{ request('search') }}" class="form-control" placeholder="Buscar por título, categoría o resumen">
+    <form method="GET" class="panel panel--wash filters mb-4" role="search">
+        <div class="grow">
+            <label for="search" class="form-label">Buscar</label>
+            <input type="search" id="search" name="search" value="{{ request('search') }}" class="form-control" placeholder="Título, categoría o resumen">
         </div>
-        <div class="col-md-2 d-grid">
-            <button class="btn btn-outline-light" type="submit">Filtrar</button>
+        <div class="d-flex align-items-center gap-3">
+            <button class="btn btn-ink" type="submit">Buscar</button>
+            @if(request()->filled('search'))
+                <a href="{{ route('admin.posts.index') }}" class="btn btn-quiet">Limpiar</a>
+            @endif
         </div>
     </form>
 
-    <div class="post-card">
-        <div class="table-responsive">
-            <table class="table table-dark align-middle mb-0">
-                <thead>
-                    <tr>
-                        <th>Título</th>
-                        <th>Categoría</th>
-                        <th>Estado</th>
-                        <th>Autor</th>
-                        <th class="text-end">Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($posts as $post)
+    @if($posts->isEmpty())
+        <div class="empty">
+            @if(request()->filled('search'))
+                <h2>Ninguna entrada coincide con «{{ request('search') }}»</h2>
+                <p class="text-muted-ink">Probá con otra palabra.</p>
+                <a href="{{ route('admin.posts.index') }}" class="btn btn-line">Ver todas</a>
+            @else
+                <h2>Todavía no hay entradas</h2>
+                <p class="text-muted-ink">Las entradas aparecen en el blog y en el inicio del sitio.</p>
+                <a href="{{ route('admin.posts.create') }}" class="btn btn-ink">Escribir la primera</a>
+            @endif
+        </div>
+    @else
+        <div class="panel">
+            <table class="table table-ink table-stack align-middle">
+                    <thead>
                         <tr>
-                            <td class="fw-semibold">{{ $post->title }}</td>
-                            <td>{{ $post->category }}</td>
-                            <td>
-                                @if($post->published_at)
-                                    <span class="badge bg-success">Publicado</span>
-                                @else
-                                    <span class="badge bg-warning text-dark">Borrador</span>
-                                @endif
-                            </td>
-                            <td>{{ optional($post->author)->name ?? 'Sin autor' }}</td>
-                            <td class="text-end">
-                                <div class="d-inline-flex gap-2">
-                                    <a href="{{ route('posts.show', $post) }}" class="btn btn-sm btn-outline-info" target="_blank">Ver</a>
-                                    <a href="{{ route('admin.posts.edit', $post) }}" class="btn btn-sm btn-outline-light">Editar</a>
-                                    <form method="POST" action="{{ route('admin.posts.destroy', $post) }}" onsubmit="return confirm('¿Eliminar esta entrada?');">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button class="btn btn-sm btn-outline-danger" type="submit">Eliminar</button>
-                                    </form>
-                                </div>
-                            </td>
+                            <th scope="col">Título</th>
+                            <th scope="col">Categoría</th>
+                            <th scope="col">Estado</th>
+                            <th scope="col">Autor</th>
+                            <th scope="col" class="text-end"><span class="visually-hidden">Acciones</span></th>
                         </tr>
-                    @empty
-                        <tr>
-                            <td colspan="5" class="text-center text-secondary">No hay entradas registradas.</td>
-                        </tr>
-                    @endforelse
-                </tbody>
+                    </thead>
+                    <tbody>
+                        @foreach($posts as $post)
+                            <tr>
+                                <td class="cell-title">
+                                    <a href="{{ route('admin.posts.edit', $post) }}" class="row-title">{{ $post->title }}</a>
+                                    @if($post->is_featured)<div class="small-print">Destacada</div>@endif
+                                </td>
+                                <td data-label="Categoría">{{ $post->category }}</td>
+                                <td>
+                                    @include('admin.partials.status', ['post' => $post])
+                                    @if($post->published_at)
+                                        <div class="small-print mt-1">{{ $post->published_at->format('d/m/Y') }}</div>
+                                    @endif
+                                </td>
+                                <td data-label="Autor">{{ $post->author?->name ?? 'Sin autor' }}</td>
+                                <td class="text-end cell-actions">
+                                    <div class="d-inline-flex flex-wrap flex-md-nowrap align-items-center gap-1">
+                                        <a href="{{ route('posts.show', $post) }}" class="btn btn-sm btn-line" target="_blank" rel="noopener">
+                                            {{ $post->isPublished() ? 'Ver' : 'Vista previa' }}<span class="visually-hidden"> {{ $post->title }} (se abre en otra pestaña)</span>
+                                        </a>
+                                        <a href="{{ route('admin.posts.edit', $post) }}" class="btn btn-sm btn-ink">
+                                            Editar<span class="visually-hidden"> {{ $post->title }}</span>
+                                        </a>
+                                        <form method="POST" action="{{ route('admin.posts.destroy', $post) }}" onsubmit="return confirm('¿Eliminar «{{ addslashes($post->title) }}»? No se puede deshacer.');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button class="btn btn-sm btn-danger-quiet" type="submit">
+                                                Eliminar<span class="visually-hidden"> {{ $post->title }}</span>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
             </table>
         </div>
-        <div class="mt-3">
-            {{ $posts->links() }}
-        </div>
-    </div>
+
+        <nav class="mt-4 d-flex justify-content-center" aria-label="Páginas de entradas">
+            {{ $posts->onEachSide(1)->links() }}
+        </nav>
+    @endif
 </div>
 @endsection

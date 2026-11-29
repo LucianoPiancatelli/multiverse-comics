@@ -1,86 +1,91 @@
 @extends('layouts.app')
 
-@section('title', 'Panel de administración')
+@section('title', 'Resumen | Admin Multiverse Comics')
 
 @section('content')
 <div class="container">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="section-title mb-0 text-uppercase text-accent">Panel de administración</h1>
-        <a class="btn btn-outline-light btn-sm" href="{{ route('home') }}">Ver sitio</a>
+    <div class="section-head">
+        <h1>Resumen</h1>
+        <a class="link-ink" href="{{ route('home') }}">Ver el sitio</a>
     </div>
 
-    <div class="row g-3 mb-4">
-        <div class="col-md-3">
-            <div class="feature-card h-100">
-                <p class="text-secondary mb-1">Usuarios</p>
-                <p class="fs-2 fw-bold mb-0">{{ $stats['users'] }}</p>
-                <small class="text-success">{{ $stats['admins'] }} administradores</small>
-            </div>
+    <div class="panel panel--flush stats mb-4">
+        <div>
+            <span class="small-print">Entradas publicadas</span>
+            <span class="stat__value">{{ $stats['published'] }}</span>
+            <span class="small-print">de {{ $stats['posts'] }} en total</span>
         </div>
-        <div class="col-md-3">
-            <div class="feature-card h-100">
-                <p class="text-secondary mb-1">Entradas</p>
-                <p class="fs-2 fw-bold mb-0">{{ $stats['posts'] }}</p>
-                <small class="text-light">Blog / Noticias</small>
-            </div>
+        <div>
+            <span class="small-print">Cómics en el catálogo</span>
+            <span class="stat__value">{{ $stats['comics'] }}</span>
+            <span class="small-print">{{ number_format($stats['stock'], 0, ',', '.') }} ejemplares en stock</span>
         </div>
-        <div class="col-md-3">
-            <div class="feature-card h-100">
-                <p class="text-secondary mb-1">Productos</p>
-                <p class="fs-2 fw-bold mb-0">{{ $stats['comics'] }}</p>
-                <small class="text-light">Cómics activos</small>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="feature-card h-100">
-                <p class="text-secondary mb-1">Categorías top</p>
-                <p class="fs-2 fw-bold mb-0">{{ $topCategories->sum('total') }}</p>
-                <small class="text-light">Total entradas categorizadas</small>
-            </div>
+        <div>
+            <span class="small-print">Usuarios</span>
+            <span class="stat__value">{{ $stats['users'] }}</span>
+            <span class="small-print">{{ $stats['admins'] }} {{ $stats['admins'] === 1 ? 'administrador' : 'administradores' }}</span>
         </div>
     </div>
 
     <div class="row g-4">
-        <div class="col-lg-6">
-            <div class="post-card h-100">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <h2 class="h5 mb-0 text-accent">Últimos usuarios</h2>
-                    <a href="{{ route('admin.users.index') }}" class="btn btn-outline-light btn-sm">Ver todos</a>
+        <div class="col-lg-7">
+            <section class="panel h-100" aria-labelledby="latest-posts">
+                <div class="d-flex justify-content-between align-items-baseline mb-3">
+                    <h2 id="latest-posts" class="h3 mb-0">Últimas entradas editadas</h2>
+                    <a href="{{ route('admin.posts.index') }}" class="link-ink">Ver todas</a>
                 </div>
-                <ul class="list-group list-group-flush">
-                    @forelse($latestUsers as $user)
-                        <li class="list-group-item bg-transparent text-light d-flex justify-content-between">
-                            <span>{{ $user->name }}</span>
-                            <span class="badge bg-secondary text-uppercase">{{ $user->role }}</span>
-                        </li>
-                    @empty
-                        <li class="list-group-item bg-transparent text-light">Sin usuarios.</li>
-                    @endforelse
-                </ul>
-            </div>
-        </div>
-        <div class="col-lg-6">
-            <div class="post-card h-100">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <h2 class="h5 mb-0 text-accent">Últimas entradas</h2>
-                    <a href="{{ route('admin.posts.index') }}" class="btn btn-outline-light btn-sm">Gestionar</a>
-                </div>
-                <ul class="list-group list-group-flush">
-                    @forelse($latestPosts as $post)
-                        <li class="list-group-item bg-transparent text-light">
-                            <div class="d-flex justify-content-between">
+                @if($latestPosts->isEmpty())
+                    <p class="text-muted-ink mb-0">Todavía no hay entradas. <a href="{{ route('admin.posts.create') }}" class="link-ink">Escribí la primera</a>.</p>
+                @else
+                    <ul class="list-ink">
+                        @foreach($latestPosts as $post)
+                            <li>
                                 <div>
-                                    <strong>{{ $post->title }}</strong>
-                                    <div class="small text-secondary">{{ $post->category }}</div>
+                                    <a href="{{ route('admin.posts.edit', $post) }}" class="text-body fw-bold text-decoration-none">{{ $post->title }}</a>
+                                    <div class="small-print">{{ $post->category }} / editada {{ $post->updated_at->diffForHumans() }}</div>
                                 </div>
-                                <span class="badge bg-info text-dark">{{ optional($post->published_at)->format('d/m/Y') ?? 'Borrador' }}</span>
+                                @include('admin.partials.status', ['post' => $post])
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </section>
+        </div>
+
+        <div class="col-lg-5 d-flex flex-column gap-4">
+            <section class="panel" aria-labelledby="latest-users">
+                <div class="d-flex justify-content-between align-items-baseline mb-3">
+                    <h2 id="latest-users" class="h3 mb-0">Nuevos usuarios</h2>
+                    <a href="{{ route('admin.users.index') }}" class="link-ink">Ver todos</a>
+                </div>
+                <ul class="list-ink">
+                    @forelse($latestUsers as $user)
+                        <li>
+                            <div>
+                                <a href="{{ route('admin.users.show', $user) }}" class="text-body fw-bold text-decoration-none">{{ $user->name }}</a>
+                                <div class="small-print">se registró {{ $user->created_at?->diffForHumans() }}</div>
                             </div>
+                            @if($user->isAdmin())<span class="chip chip--admin">Admin</span>@endif
                         </li>
                     @empty
-                        <li class="list-group-item bg-transparent text-light">Sin entradas cargadas.</li>
+                        <li class="text-muted-ink">Todavía no hay usuarios.</li>
                     @endforelse
                 </ul>
-            </div>
+            </section>
+
+            @if($topCategories->isNotEmpty())
+                <section class="panel" aria-labelledby="categories">
+                    <h2 id="categories" class="h3 mb-3">Entradas por categoría</h2>
+                    <ul class="list-ink">
+                        @foreach($topCategories as $category)
+                            <li>
+                                <a href="{{ route('admin.posts.index', ['search' => $category->category]) }}" class="text-body text-decoration-none">{{ $category->category }}</a>
+                                <span class="fw-bold">{{ $category->total }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                </section>
+            @endif
         </div>
     </div>
 </div>

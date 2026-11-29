@@ -528,58 +528,115 @@ h3, .h3 { font-size: var(--step-1); }
 .site-footer .wordmark__sub { color: var(--ink); border-color: #fff; }
 .site-footer .small-print { color: #c9c9c9; }
 
-/* ---------- Admin: keeps a dark ink workspace on top of the same tokens ---------- */
-[data-bs-theme='dark'] {
-    --paper: #121212;
-    --wash: #1c1c1c;
-    --muted: #b5b5b5;
-    --bs-body-bg: #0a0a0a;
-    --bs-body-color: #f2f2f2;
-    --bs-secondary-color: #b5b5b5;
-    --bs-border-color: #3a3a3a;
-    --bs-link-color: #f2f2f2;
-    --bs-link-color-rgb: 242, 242, 242;
-    --bs-link-hover-color: var(--caption);
+/* ---------- Admin ---------- */
+.admin-bar { background: var(--ink); color: #fff; padding: 0.5rem 0; }
+.admin-tabs { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
+.admin-tabs a {
+    color: #fff;
+    font-weight: 700;
+    font-variation-settings: 'wdth' 90;
+    text-decoration: none;
+    padding: 0.35rem 0;
+    border-bottom: 3px solid transparent;
 }
-[data-bs-theme='dark'] h1,
-[data-bs-theme='dark'] h2,
-[data-bs-theme='dark'] h3,
-[data-bs-theme='dark'] .h1,
-[data-bs-theme='dark'] .h2,
-[data-bs-theme='dark'] .h3 { color: #f2f2f2; }
-[data-bs-theme='dark'] .site-header { background: #000; border-bottom-color: var(--caption); }
-[data-bs-theme='dark'] .site-header .nav-link,
-[data-bs-theme='dark'] .wordmark { color: #fff; }
-[data-bs-theme='dark'] .site-header .nav-link.active { box-shadow: inset 0 -3px 0 #fff; }
-[data-bs-theme='dark'] .wordmark__sub,
-[data-bs-theme='dark'] .cart-count { color: var(--ink); border-color: #fff; }
-[data-bs-theme='dark'] .navbar-toggler { border-color: #fff; }
-[data-bs-theme='dark'] .form-control,
-[data-bs-theme='dark'] .form-select { border-color: #5a5a5a; }
+.admin-tabs a:hover { border-bottom-color: #fff; }
+.admin-tabs a[aria-current='page'] { border-bottom-color: var(--caption); }
+.admin-tabs a:focus-visible { outline-color: var(--caption); }
 
-/* Legacy class names still used by the admin views */
-.feature-card,
-[data-bs-theme='dark'] .post-card {
-    display: block;
-    background: var(--paper);
-    border: 1px solid var(--bs-border-color);
-    padding: 1.25rem;
-}
-.section-title {
-    font-variation-settings: 'wdth' 70;
-    font-weight: 850;
-    font-size: var(--step-2);
-    text-transform: none !important;
-}
-.text-accent { color: var(--caption) !important; }
-.btn-glow-primary {
+.btn-caption {
     --bs-btn-color: var(--ink);
     --bs-btn-bg: var(--caption);
     --bs-btn-border-color: var(--caption);
     --bs-btn-hover-color: var(--ink);
     --bs-btn-hover-bg: #fff;
     --bs-btn-hover-border-color: #fff;
+    --bs-btn-active-color: var(--ink);
+    --bs-btn-active-bg: #fff;
+    --bs-btn-active-border-color: #fff;
 }
+.btn-caption:focus-visible { outline-color: #fff; }
+
+.btn-danger-quiet {
+    --bs-btn-color: var(--marvel);
+    --bs-btn-border-color: transparent;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--marvel);
+    --bs-btn-hover-border-color: var(--marvel);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--marvel);
+}
+
+/* Stats: one panel split by ink rules, not a row of identical cards */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.stats > div { padding: 1.1rem 1.4rem; border-left: var(--line) solid var(--ink); }
+.stats > div:first-child { border-left: 0; }
+@media (max-width: 767.98px) {
+    .stats > div { border-left: 0; border-top: var(--line) solid var(--ink); }
+    .stats > div:first-child { border-top: 0; }
+}
+.stat__value {
+    display: block;
+    font-size: var(--step-3);
+    font-weight: 900;
+    font-variation-settings: 'wdth' 62;
+    line-height: 1;
+    margin: 0.2rem 0 0.3rem;
+}
+
+/* Tables */
+.table-ink { --bs-table-bg: transparent; --bs-table-border-color: var(--ink); margin: 0; }
+.table-ink > thead th {
+    font-weight: 750;
+    font-variation-settings: 'wdth' 90;
+    border-bottom: var(--line) solid var(--ink);
+    white-space: nowrap;
+}
+.table-ink > tbody td { border-bottom-width: 1px; padding-top: 0.85rem; padding-bottom: 0.85rem; }
+.table-ink > tbody tr:last-child td { border-bottom: 0; }
+.table-ink a.row-title { color: var(--ink); font-weight: 700; text-decoration: none; }
+.table-ink a.row-title:hover { text-decoration: underline; }
+
+/* Status and role chips */
+.chip {
+    display: inline-block;
+    padding: 0.1rem 0.5rem;
+    border: 2px solid var(--ink);
+    font-size: var(--step--1);
+    font-weight: 750;
+    white-space: nowrap;
+}
+.chip--published { background: var(--ink); color: #fff; }
+.chip--draft { background: var(--caption); }
+.chip--scheduled { background: var(--paper); border-style: dashed; }
+.chip--admin { background: var(--ink); color: #fff; }
+
+/* Simple stacked list inside a panel */
+.list-ink { list-style: none; padding: 0; margin: 0; }
+.list-ink li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.7rem 0; border-bottom: 1px solid var(--ink); }
+.list-ink li:last-child { border-bottom: 0; padding-bottom: 0; }
+.list-ink li:first-child { padding-top: 0; }
+
+.table-ink .btn { white-space: nowrap; }
+
+/* Below md, each row becomes a block with its label inline (5 columns don't fit a phone). */
+@media (max-width: 767.98px) {
+    .table-stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .table-stack, .table-stack tbody, .table-stack tr, .table-stack td { display: block; width: 100%; }
+    .table-stack tr { padding: 1rem 0; border-bottom: 1px solid var(--ink); }
+    .table-stack tr:first-child { padding-top: 0; }
+    .table-stack tr:last-child { border-bottom: 0; padding-bottom: 0; }
+    .table-stack > tbody td { border: 0; padding: 0.15rem 0; text-align: left !important; }
+    .table-stack td[data-label]::before {
+        content: attr(data-label) ': ';
+        font-weight: 700;
+        color: var(--muted);
+    }
+    .table-stack td.cell-title { font-size: var(--step-1); padding-bottom: 0.4rem; }
+    .table-stack td.cell-actions { padding-top: 0.75rem; }
+}
+
+.cover-preview { max-height: 220px; border: 2px solid var(--ink); }
+textarea.code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.95rem; }
 
 /* Fieldset legends behave like the other field labels */
 legend.form-label { font-size: var(--step-0); line-height: var(--bs-body-line-height); float: none; }
