@@ -1,53 +1,50 @@
 @extends('layouts.app')
 
 @section('title', $post->title . ' | Multiverse Comics')
+@section('description', \Illuminate\Support\Str::limit(strip_tags($post->excerpt), 155))
 
 @section('content')
-    <section class="container">
-        <a href="{{ url()->previous() === url()->current() ? route('posts.index') : url()->previous() }}" class="btn btn-link text-decoration-none text-secondary mb-4">&larr; Volver</a>
-
-        <article class="post-detail bg-dark rounded-4 shadow-strong p-4 p-md-5">
+    <div class="container">
+        <article class="mx-auto" style="max-width: 860px;">
             <header class="mb-4">
-                <span class="badge text-bg-accent mb-2">{{ $post->category }}</span>
-                <h1 class="text-light display-6">{{ $post->title }}</h1>
-                <div class="d-flex flex-wrap gap-3 text-secondary small">
-                    <span>Publicado: {{ optional($post->published_at)->format('d/m/Y H:i') ?? 'Sin fecha' }}</span>
+                <nav aria-label="Ruta de navegación" class="mb-3">
+                    <a href="{{ route('posts.index') }}" class="link-ink">Blog</a>
+                    <span aria-hidden="true" class="mx-1">/</span>
+                    <a href="{{ route('posts.index', ['category' => $post->category]) }}" class="link-ink">{{ $post->category }}</a>
+                </nav>
+                <h1 class="display mb-3">{{ $post->title }}</h1>
+                <p class="lede mb-3" style="max-width: 60ch;">{{ strip_tags($post->excerpt) }}</p>
+                <p class="small-print mb-0">
                     @if($post->author)
-                        <span>Autor: {{ $post->author->name }}</span>
+                        Por <strong class="text-body">{{ $post->author->name }}</strong>
                     @endif
-                </div>
+                    @if($post->published_at)
+                        el <time datetime="{{ $post->published_at->toDateString() }}">{{ $post->published_at->translatedFormat('j \d\e F \d\e Y') }}</time>
+                    @endif
+                </p>
             </header>
 
-            @if($post->cover_image_url)
-                <div class="ratio ratio-16x9 rounded-4 overflow-hidden mb-4">
-                    <img src="{{ $post->cover_image_url }}" alt="Imagen del art&iacute;culo {{ $post->title }}" class="w-100 h-100 object-fit-cover">
-                </div>
-            @endif
+            <figure class="cover-frame mb-4">
+                <img src="{{ $post->cover_image_url }}" alt="">
+            </figure>
 
-            <div class="post-content text-secondary lead">
+            {{-- Content is HTML written by admins in the panel (trusted source). --}}
+            <div class="article-body">
                 {!! $post->content !!}
             </div>
         </article>
 
         @if($related->isNotEmpty())
-            <div class="mt-5">
-                <h2 class="section-title text-light mb-4">Art&iacute;culos relacionados</h2>
-                <div class="row g-4">
+            <section class="mt-5 pt-3" aria-labelledby="related-title">
+                <div class="section-head">
+                    <h2 id="related-title">Más en {{ $post->category }}</h2>
+                </div>
+                <div class="row row-cols-1 row-cols-md-3 g-4">
                     @foreach($related as $other)
-                        <div class="col-md-4">
-                            <article class="post-card h-100">
-                                <div class="ratio ratio-16x9 overflow-hidden rounded-3 mb-3">
-                                    <img src="{{ $other->cover_image_url }}" class="w-100 h-100 object-fit-cover" alt="Imagen de {{ $other->title }}">
-                                </div>
-                                <span class="badge text-bg-accent mb-2">{{ $other->category }}</span>
-                                <h3 class="h6 text-light">{{ $other->title }}</h3>
-                                <p class="text-secondary small">{{ \Illuminate\Support\Str::limit(strip_tags($other->excerpt), 100) }}</p>
-                                <a href="{{ route('posts.show', $other) }}" class="btn btn-sm btn-outline-light">Leer art&iacute;culo</a>
-                            </article>
-                        </div>
+                        <div class="col"><x-post-card :post="$other" /></div>
                     @endforeach
                 </div>
-            </div>
+            </section>
         @endif
-    </section>
+    </div>
 @endsection

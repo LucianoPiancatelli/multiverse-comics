@@ -1,79 +1,59 @@
 @extends('layouts.app')
 
-@section('title', 'Crear cuenta - Multiverse')
+@section('title', 'Crear cuenta | Multiverse Comics')
 
 @section('content')
-<div class="container" style="max-width: 820px;">
-    <div class="post-card shadow-strong">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h1 class="section-title mb-0 text-uppercase text-accent">Crear cuenta</h1>
-            <a class="btn btn-outline-light btn-sm" href="{{ route('login') }}">Ya tengo cuenta</a>
-        </div>
+<div class="container" style="max-width: 560px;">
+    <div class="panel">
+        <h1 class="mb-1">Crear cuenta</h1>
+        <p class="text-muted-ink mb-4">¿Ya tenés una? <a href="{{ route('login') }}" class="link-ink">Ingresá</a>.</p>
 
-        <form method="POST" action="{{ route('register.store') }}" class="row g-3">
+        <form method="POST" action="{{ route('register.store') }}" class="row g-3" novalidate>
             @csrf
 
             <div class="col-12">
-                <label for="name" class="form-label">Nombre completo</label>
-                <input
-                    id="name"
-                    name="name"
-                    type="text"
-                    value="{{ old('name') }}"
+                <label for="name" class="form-label">Nombre</label>
+                <input id="name" name="name" type="text" value="{{ old('name') }}"
                     class="form-control @error('name') is-invalid @enderror"
-                    required
-                    autocomplete="name"
-                >
+                    required autocomplete="name"
+                    @error('name') aria-invalid="true" aria-describedby="name-error" @enderror>
                 @error('name')
-                    <div class="invalid-feedback">{{ $message }}</div>
+                    <div id="name-error" class="invalid-feedback">{{ $message }}</div>
                 @enderror
             </div>
 
             <div class="col-12">
-                <label for="email" class="form-label">Correo</label>
-                <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    value="{{ old('email') }}"
+                <label for="email" class="form-label">Email</label>
+                <input id="email" name="email" type="email" value="{{ old('email') }}"
                     class="form-control @error('email') is-invalid @enderror"
-                    required
-                    autocomplete="email"
-                >
+                    required autocomplete="email"
+                    @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
                 @error('email')
-                    <div class="invalid-feedback">{{ $message }}</div>
+                    <div id="email-error" class="invalid-feedback">{{ $message }}</div>
                 @enderror
             </div>
 
             <div class="col-md-6">
                 <label for="password" class="form-label">Contraseña</label>
-                <input
-                    id="password"
-                    name="password"
-                    type="password"
+                <input id="password" name="password" type="password"
                     class="form-control @error('password') is-invalid @enderror"
-                    required
-                    autocomplete="new-password"
-                >
+                    required autocomplete="new-password"
+                    aria-describedby="password-hint @error('password') password-error @enderror"
+                    @error('password') aria-invalid="true" @enderror>
+                <div id="password-hint" class="form-text">8 caracteres o más, con letras y números.</div>
                 @error('password')
-                    <div class="invalid-feedback">{{ $message }}</div>
+                    <div id="password-error" class="invalid-feedback">{{ $message }}</div>
                 @enderror
             </div>
 
             <div class="col-md-6">
-                <label for="password_confirmation" class="form-label">Confirmar contraseña</label>
-                <input
-                    id="password_confirmation"
-                    name="password_confirmation"
-                    type="password"
-                    class="form-control"
-                    required
-                    autocomplete="new-password"
-                >
+                <label for="password_confirmation" class="form-label">Repetir contraseña</label>
+                <input id="password_confirmation" name="password_confirmation" type="password"
+                    class="form-control" required autocomplete="new-password">
             </div>
 
-            <div class="col-12 mt-2">
-                <button class="btn btn-glow-primary w-100 py-2" type="submit">Registrarme</button>
+            <div class="col-12 mt-4">
+                <button class="btn btn-ink btn-lg w-100" type="submit">Crear cuenta</button>
             </div>
         </form>
     </div>

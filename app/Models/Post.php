@@ -45,7 +45,7 @@ class Post extends Model
         $path = $this->cover_image;
 
         if (! $path) {
-            return 'https://via.placeholder.com/1200x675?text=Multiverse+Comics';
+            return '/images/cover-fallback.svg';
         }
 
         if (Str::startsWith($path, ['http://', 'https://'])) {

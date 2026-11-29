@@ -1,89 +1,93 @@
 @extends('layouts.app')
 
-@section('title', 'Tu carrito | Multiverse Comics')
+@section('title', 'Carrito | Multiverse Comics')
 
 @section('content')
-    <section class="container">
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-            <div>
-                <p class="text-uppercase text-accent small fw-semibold mb-1">Tu selección</p>
-                <h1 class="h2 text-light mb-0">Carrito de compras</h1>
-            </div>
-            <a href="{{ route('comics.index') }}" class="btn btn-outline-light">Seguir explorando</a>
+    <div class="container">
+        <div class="section-head">
+            <h1>Carrito</h1>
+            @if($items->isNotEmpty())
+                <a href="{{ route('comics.index') }}" class="link-ink">Seguir comprando</a>
+            @endif
         </div>
 
         @if($items->isEmpty())
-            <div class="alert alert-info">
-                Aún no agregaste cómics. Visitá la <a href="{{ route('comics.index') }}" class="alert-link">tienda</a> para descubrir nuevas historias.
+            <div class="empty">
+                <h2>Tu carrito está vacío</h2>
+                <p class="text-muted-ink">Elegí un cómic en la tienda y tocá «Agregar».</p>
+                <a href="{{ route('comics.index') }}" class="btn btn-ink">Ir a la tienda</a>
             </div>
         @else
-            <div class="row g-4">
+            <div class="row g-4 align-items-start">
                 <div class="col-lg-8">
-                    <div class="cart-list bg-dark rounded-4 shadow-strong p-4">
+                    <div class="panel">
                         @foreach($items as $item)
-                            <div class="cart-item border-bottom border-secondary-subtle pb-4 mb-4">
-                                <div class="row g-3 align-items-center">
-                                    <div class="col-md-3">
-                                        <figure class="comic-cover small shadow-sm" style="background-image: url('{{ $item['comic']->cover_image_url }}');">
-                                            <img src="{{ $item['comic']->cover_image_url }}" alt="Portada de {{ $item['comic']->title }}" onerror="this.src='https://via.placeholder.com/300x450?text=Multiverse+Comics'; this.onerror=null;">
-                                        </figure>
+                            @php $comic = $item['comic']; @endphp
+                            <div class="cart-row">
+                                <a href="{{ route('comics.show', $comic) }}" class="cart-row__cover" tabindex="-1" aria-hidden="true">
+                                    <img src="{{ $comic->cover_image_url }}" alt="">
+                                </a>
+                                <div>
+                                    <div class="d-flex justify-content-between align-items-start gap-3">
+                                        <div>
+                                            <x-universe :universe="$comic->universe" class="mb-1" />
+                                            <h2 class="h3 mb-1">
+                                                <a href="{{ route('comics.show', $comic) }}" class="text-body text-decoration-none">{{ $comic->title }}</a>
+                                            </h2>
+                                            <p class="small-print mb-0">{{ $comic->formatted_price }} c/u</p>
+                                        </div>
+                                        <p class="fw-bold fs-5 mb-0 text-nowrap">${{ number_format($item['subtotal'], 0, ',', '.') }}</p>
                                     </div>
-                                    <div class="col-md-9">
-                                        <div class="d-flex justify-content-between gap-3">
+
+                                    <div class="d-flex flex-wrap align-items-end gap-3 mt-3">
+                                        <form action="{{ route('cart.update', $comic) }}" method="post" class="d-flex align-items-end gap-2">
+                                            @csrf
+                                            @method('patch')
                                             <div>
-                                                <h2 class="h5 text-light mb-1">{{ $item['comic']->title }}</h2>
-                                                <p class="text-secondary small mb-2">{{ \Illuminate\Support\Str::limit($item['comic']->description, 100) }}</p>
-                                                <span class="badge text-bg-secondary">{{ strtoupper($item['comic']->universe) }}</span>
+                                                <label class="form-label small mb-1" for="quantity-{{ $comic->id }}">Cantidad</label>
+                                                <input id="quantity-{{ $comic->id }}" type="number" name="quantity" value="{{ $item['quantity'] }}" min="1" max="{{ $comic->stock }}" class="form-control form-control-sm qty">
                                             </div>
-                                            <div class="text-end">
-                                                <p class="fw-semibold text-light mb-1">{{ $item['comic']->formatted_price }}</p>
-                                                <p class="text-secondary small mb-0">Subtotal: ${{ number_format($item['subtotal'], 2) }}</p>
-                                            </div>
-                                        </div>
-                                        <div class="d-flex flex-wrap gap-2 align-items-center mt-3">
-                                            <form action="{{ route('cart.update', $item['comic']) }}" method="post" class="d-flex align-items-center gap-2">
-                                                @csrf
-                                                @method('patch')
-                                                <label class="text-secondary small mb-0" for="quantity-{{ $item['comic']->id }}">Cantidad</label>
-                                                <input id="quantity-{{ $item['comic']->id }}" type="number" name="quantity" value="{{ $item['quantity'] }}" min="1" max="{{ $item['comic']->stock }}" class="form-control form-control-sm bg-dark text-light border-secondary">
-                                                <button type="submit" class="btn btn-sm btn-outline-light">Actualizar</button>
-                                            </form>
-                                            <form action="{{ route('cart.destroy', $item['comic']) }}" method="post">
-                                                @csrf
-                                                @method('delete')
-                                                <button type="submit" class="btn btn-sm btn-link text-danger text-decoration-none">Quitar</button>
-                                            </form>
-                                        </div>
+                                            <button type="submit" class="btn btn-line btn-sm">Actualizar</button>
+                                        </form>
+                                        <form action="{{ route('cart.destroy', $comic) }}" method="post">
+                                            @csrf
+                                            @method('delete')
+                                            <button type="submit" class="btn btn-quiet btn-sm">
+                                                Quitar<span class="visually-hidden"> {{ $comic->title }}</span>
+                                            </button>
+                                        </form>
                                     </div>
                                 </div>
                             </div>
                         @endforeach
                     </div>
                 </div>
-                <div class="col-lg-4">
-                    <div class="order-summary bg-dark rounded-4 shadow-strong p-4">
-                        <h2 class="h5 text-light">Resumen de compra</h2>
-                        <div class="d-flex justify-content-between text-secondary mb-2">
+
+                <aside class="col-lg-4" aria-labelledby="summary-title">
+                    <div class="panel">
+                        <h2 id="summary-title" class="h3">Resumen</h2>
+                        <div class="summary-line">
                             <span>Subtotal</span>
-                            <span>${{ number_format($total, 2) }}</span>
+                            <span>${{ number_format($total, 0, ',', '.') }}</span>
                         </div>
-                        <div class="d-flex justify-content-between text-secondary mb-4">
+                        <div class="summary-line text-muted-ink">
                             <span>Envío</span>
-                            <span>Calcularemos en el checkout</span>
+                            <span>Se calcula al pagar</span>
                         </div>
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <span class="text-light fw-semibold">Total estimado</span>
-                            <span class="text-accent fw-bold fs-4">${{ number_format($total, 2) }}</span>
+                        <div class="summary-line align-items-center border-top border-2 border-dark mt-2 pt-3 mb-3">
+                            <span class="fw-bold">Total</span>
+                            <span class="price price--lg">${{ number_format($total, 0, ',', '.') }}</span>
                         </div>
-                        <button type="button" class="btn btn-lg btn-glow-primary w-100 mb-3" disabled>Finalizar compra (próximamente)</button>
-                        <form action="{{ route('cart.clear') }}" method="post" onsubmit="return confirm('¿Seguro que querés vaciar el carrito?');">
+                        <button type="button" class="btn btn-ink btn-lg w-100 mb-1" disabled aria-describedby="checkout-note">Pagar</button>
+                        <p id="checkout-note" class="small-print text-center mb-3">El pago online todavía no está habilitado.</p>
+                        <form action="{{ route('cart.clear') }}" method="post" onsubmit="return confirm('¿Vaciar el carrito? Se quitan todos los cómics.');">
                             @csrf
                             @method('delete')
-                            <button type="submit" class="btn btn-outline-light w-100">Vaciar carrito</button>
+                            <button type="submit" class="btn btn-quiet w-100">Vaciar carrito</button>
                         </form>
                     </div>
-                </div>
+                </aside>
             </div>
         @endif
-    </section>
+    </div>
 @endsection

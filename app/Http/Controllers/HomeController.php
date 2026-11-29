@@ -15,11 +15,17 @@ class HomeController extends Controller
 
         $heroComic = $featuredComics->first() ?? $newReleases->first();
 
+        // Titles per universe, for the DC / Marvel entry panels.
+        $universeCounts = Comic::selectRaw('universe, count(*) as total')
+            ->groupBy('universe')
+            ->pluck('total', 'universe');
+
         return view('home', [
             'heroComic' => $heroComic,
             'featuredComics' => $featuredComics,
             'newReleases' => $newReleases,
             'latestPosts' => $latestPosts,
+            'universeCounts' => $universeCounts,
         ]);
     }
 }

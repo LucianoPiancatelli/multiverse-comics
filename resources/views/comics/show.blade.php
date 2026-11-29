@@ -1,83 +1,81 @@
 @extends('layouts.app')
 
 @section('title', $comic->title . ' | Multiverse Comics')
-
-@php use Illuminate\Support\Str; @endphp
+@section('description', \Illuminate\Support\Str::limit($comic->description, 155))
 
 @section('content')
-    <section class="container">
-        <a href="{{ url()->previous() === url()->current() ? route('comics.index') : url()->previous() }}" class="btn btn-link text-decoration-none text-secondary mb-4">&larr; Volver</a>
+    <div class="container">
+        <nav aria-label="Ruta de navegación" class="mb-4">
+            <a href="{{ route('comics.index') }}" class="link-ink">Tienda</a>
+            <span aria-hidden="true" class="mx-1">/</span>
+            <a href="{{ route('comics.index', ['universe' => $comic->universe]) }}" class="link-ink">{{ $comic->universe === 'dc' ? 'DC' : 'Marvel' }}</a>
+        </nav>
 
-        <div class="row g-5 align-items-start">
-            <div class="col-md-5">
-                <figure class="comic-cover shadow-strong rounded-4" style="background-image: url('{{ $comic->cover_image_url }}');">
-                    <img src="{{ $comic->cover_image_url }}" alt="Portada de {{ $comic->title }}" onerror="this.src='https://via.placeholder.com/600x900?text=Multiverse+Comics'; this.onerror=null;">
+        <div class="row g-4 g-lg-5 align-items-start">
+            <div class="col-md-5 col-lg-4">
+                <figure class="cover-frame sticky-cover mb-0">
+                    <img src="{{ $comic->cover_image_url }}" alt="Portada de {{ $comic->title }}">
                 </figure>
             </div>
-            <div class="col-md-7">
-                <span class="badge text-bg-secondary text-uppercase mb-3">{{ strtoupper($comic->universe) }}</span>
-                <h1 class="h2 text-light">{{ $comic->title }}</h1>
-                <p class="text-secondary fs-6 mb-4">{{ $comic->description }}</p>
 
-                <ul class="list-unstyled text-secondary small mb-4">
+            <div class="col-md-7 col-lg-8">
+                <x-universe :universe="$comic->universe" class="mb-3" />
+                <h1 class="display mb-3">{{ $comic->title }}</h1>
+                <p class="lede measure mb-4" style="max-width: 60ch;">{{ $comic->description }}</p>
+
+                <dl class="credits mb-4">
                     @if($comic->series)
-                        <li><strong class="text-light">Serie:</strong> {{ $comic->series }}</li>
+                        <dt>Serie</dt><dd>{{ $comic->series }}</dd>
                     @endif
                     @if($comic->writer)
-                        <li><strong class="text-light">Guion:</strong> {{ $comic->writer }}</li>
+                        <dt>Guion</dt><dd>{{ $comic->writer }}</dd>
                     @endif
                     @if($comic->artist)
-                        <li><strong class="text-light">Arte:</strong> {{ $comic->artist }}</li>
+                        <dt>Arte</dt><dd>{{ $comic->artist }}</dd>
                     @endif
                     @if($comic->release_date)
-                        <li><strong class="text-light">Lanzamiento:</strong> {{ $comic->release_date->format('d/m/Y') }}</li>
+                        <dt>Publicado</dt><dd>{{ $comic->release_date->translatedFormat('F \d\e Y') }}</dd>
                     @endif
-                </ul>
+                </dl>
 
-                <div class="d-flex align-items-center gap-3 mb-4">
-                    <span class="display-6 fw-bold text-accent">{{ $comic->formatted_price }}</span>
-                    <span class="badge text-bg-dark">Stock disponible: {{ $comic->stock }}</span>
-                </div>
-
-                <form action="{{ route('cart.store') }}" method="post" class="d-flex flex-wrap align-items-center gap-3">
-                    @csrf
-                    <input type="hidden" name="comic_id" value="{{ $comic->id }}">
-                    <div class="quantity-input">
-                        <label for="quantity" class="form-label text-secondary small mb-1">Cantidad</label>
-                        <input id="quantity" type="number" name="quantity" value="1" min="1" max="{{ $comic->stock }}" class="form-control form-control-lg bg-dark text-light border-secondary">
+                <div class="panel">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+                        <span class="price price--lg">{{ $comic->formatted_price }}</span>
+                        <span class="small-print">
+                            @if($comic->stock > 0)
+                                {{ $comic->stock }} {{ $comic->stock === 1 ? 'ejemplar disponible' : 'ejemplares disponibles' }}
+                            @else
+                                Sin stock por ahora
+                            @endif
+                        </span>
                     </div>
-                    <button type="submit" class="btn btn-lg btn-glow-primary px-5">Agregar al carrito</button>
-                    <a href="{{ route('cart.index') }}" class="btn btn-lg btn-outline-light">Ver carrito</a>
-                </form>
 
-                <div class="mt-5">
-                    <h2 class="h5 text-light mb-3">¿Por qué nos encanta?</h2>
-                    <p class="text-secondary">
-                        Cada compra en Multiverse Comics incluye acceso a nuestra comunidad privada, guías de lectura personalizadas y alertas de próximas ediciones relacionadas con este título.
-                    </p>
+                    @if($comic->stock > 0)
+                        <form action="{{ route('cart.store') }}" method="post" class="d-flex flex-wrap align-items-end gap-3">
+                            @csrf
+                            <input type="hidden" name="comic_id" value="{{ $comic->id }}">
+                            <div>
+                                <label for="quantity" class="form-label">Cantidad</label>
+                                <input id="quantity" type="number" name="quantity" value="1" min="1" max="{{ $comic->stock }}" class="form-control qty">
+                            </div>
+                            <button type="submit" class="btn btn-ink btn-lg flex-grow-1 flex-sm-grow-0">Agregar al carrito</button>
+                        </form>
+                    @endif
                 </div>
             </div>
         </div>
 
         @if($related->isNotEmpty())
-            <div class="mt-5">
-                <h2 class="section-title text-light mb-4">Otros títulos del mismo universo</h2>
-                <div class="row g-4">
+            <section class="mt-5 pt-3" aria-labelledby="related-title">
+                <div class="section-head">
+                    <h2 id="related-title">Más de {{ $comic->universe === 'dc' ? 'DC' : 'Marvel' }}</h2>
+                </div>
+                <div class="row row-cols-2 row-cols-lg-4 g-3 g-md-4">
                     @foreach($related as $other)
-                        <div class="col-md-3">
-                            <div class="related-card h-100">
-                                <div class="ratio ratio-3x4 rounded-3 overflow-hidden mb-3">
-                                    <img src="{{ $other->cover_image_url }}" class="w-100 h-100 object-fit-cover" alt="Portada de {{ $other->title }}" onerror="this.src='https://via.placeholder.com/400x600?text=Multiverse+Comics'; this.onerror=null;">
-                                </div>
-                                <h3 class="h6 text-light">{{ $other->title }}</h3>
-                                <span class="badge text-bg-secondary mb-2">{{ strtoupper($other->universe) }}</span>
-                                <p class="text-secondary small mb-3">{{ Str::limit($other->description, 70) }}</p>
-                                <a href="{{ route('comics.show', $other) }}" class="btn btn-sm btn-outline-light">Explorar</a>
-                            </div>
-                        </div>
+                        <div class="col"><x-comic-card :comic="$other" /></div>
                     @endforeach
                 </div>
-            </div>
+            </section>
         @endif
-    </section>
+    </div>
 @endsection
