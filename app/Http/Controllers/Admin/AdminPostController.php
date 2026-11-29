@@ -67,7 +67,7 @@ class AdminPostController extends Controller
 
         if ($request->hasFile('cover_image')) {
             if ($post->cover_image && str_starts_with($post->cover_image, 'storage/')) {
-                Storage::delete(str_replace('storage/', 'public/', $post->cover_image));
+                Storage::disk('public')->delete(Str::after($post->cover_image, 'storage/'));
             }
             $data['cover_image'] = $this->storeImage($request->file('cover_image'));
         }
@@ -80,7 +80,7 @@ class AdminPostController extends Controller
     public function destroy(Post $post): \Illuminate\Http\RedirectResponse
     {
         if ($post->cover_image && str_starts_with($post->cover_image, 'storage/')) {
-            Storage::delete(str_replace('storage/', 'public/', $post->cover_image));
+            Storage::disk('public')->delete(Str::after($post->cover_image, 'storage/'));
         }
 
         $post->delete();
@@ -109,8 +109,9 @@ class AdminPostController extends Controller
 
     protected function storeImage(\Illuminate\Http\UploadedFile $file): string
     {
-        $path = $file->store('public/posts');
+        // Disco "public" (storage/app/public), servido vía el symlink public/storage.
+        $path = $file->store('posts', 'public');
 
-        return str_replace('public/', 'storage/', $path);
+        return 'storage/' . $path;
     }
 }

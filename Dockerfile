@@ -37,12 +37,15 @@ RUN composer install --no-dev --optimize-autoloader
 # 8. Instalar dependencias de Node y compilar los recursos de Vite para producción
 RUN npm install && npm run build
 
-# 9. Asignar los permisos necesarios para que Laravel pueda escribir logs y caché
-RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
+# 9. Asignar los permisos necesarios para que Laravel pueda escribir logs, caché y la base SQLite.
+#    SQLite crea archivos temporales (journal) en la MISMA carpeta que la base, así que
+#    www-data necesita permiso de escritura sobre database/, no solo sobre el archivo.
+RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache /var/www/html/database
 
 # 10. Comando de inicio: crea la base de datos SQLite, ejecuta migraciones, seeders y enciende Apache
 CMD touch database/database.sqlite \
     && chown www-data:www-data database/database.sqlite \
+    && php artisan storage:link --force \
     && php artisan migrate --force \
     && php artisan db:seed --force \
     && apache2-foreground
